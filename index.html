@@ -11,12 +11,16 @@ html,body{margin:0;height:100%;font-family:"Segoe UI",Roboto,Arial,sans-serif}#m
 #capas{top:10px;left:56px;width:290px;max-height:calc(100% - 40px);overflow:auto;padding:10px 12px}
 #capas h1{font-size:15px;margin:0 0 4px;color:#1d3b2a}#capas p{margin:2px 0 8px;color:#5d6b63;font-size:11.5px}
 #capas h2{font-size:12px;margin:10px 0 3px;color:#1d3b2a;text-transform:uppercase;letter-spacing:.03em}
-#capas label{display:block;padding:2px 0;cursor:pointer}#buscar{width:100%;padding:5px;margin:4px 0;font-size:12.5px}
+#capas label{display:block;padding:2px 0;cursor:pointer}#buscar{width:100%;box-sizing:border-box;padding:5px;margin:4px 0;font-size:12.5px}
 #res{max-height:120px;overflow:auto;font-size:12px}#res div{cursor:pointer;padding:2px}#res div:hover{background:#eef3ef}
 #leyenda{bottom:28px;right:10px;width:270px;max-height:45%;overflow:auto;padding:8px 10px;font-size:11.5px;line-height:1.4}
 #leyenda i{display:inline-block;width:12px;height:10px;margin-right:5px;border:1px solid #888;vertical-align:middle}
 #coord{bottom:8px;left:50%;transform:translateX(-50%);padding:3px 8px;font-size:11px}
-a{color:#2f6b45}@media(max-width:700px){#capas{width:220px;font-size:12px}#leyenda{width:200px}}
+a{color:#2f6b45}.oculto{display:none}
+#btns{top:84px;left:10px;display:flex;flex-direction:column;gap:6px;background:none;box-shadow:none}
+#btns button{background:#fff;border:2px solid rgba(0,0,0,.2);border-radius:6px;padding:5px 8px;font-size:12px;font-weight:600;color:#1d3b2a;cursor:pointer}
+#btns button[aria-pressed=true]{background:#1d3b2a;color:#fff}
+@media(max-width:700px){#capas{left:8px;right:8px;width:auto;top:auto;bottom:26px;max-height:58%;font-size:12.5px}#leyenda{left:8px;right:8px;width:auto;bottom:26px;max-height:50%}#coord{display:none}}
 </style>
 </head>
 <body>
@@ -32,6 +36,7 @@ a{color:#2f6b45}@media(max-width:700px){#capas{width:220px;font-size:12px}#leyen
 <p style="margin-top:8px">Fuentes: IDEAM (CLC 1:100 000; precipitación 2024), IGAC (límite), OpenStreetMap (ríos y poblados, contexto), ESA Copernicus. Haga clic en un elemento para ver sus atributos.</p>
 </div>
 <div id="leyenda" class="panel"></div><div id="coord" class="panel"></div>
+<div id="btns" class="panel"><button id="b_capas" type="button" aria-controls="capas">Capas</button><button id="b_ley" type="button" aria-controls="leyenda">Leyenda</button></div>
 <script>
 const F=(v,d=0)=>Number(v).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
 const map=L.map('map',{zoomControl:true}).setView([3.585,-76.22],10);
@@ -65,7 +70,12 @@ add('g_ref','vecinos','Municipios vecinos',lazy('vecinos',()=>get('data/municipi
 add('g_ref','rios','Ríos principales (OSM)',lazy('rios',()=>get('data/rios_principales_osm.geojson').then(g=>{leg.rios='<i style="background:#1f5fd0;height:3px"></i>Ríos principales (OpenStreetMap)';return L.geoJSON(g,{style:{color:'#1f5fd0',weight:1.6},onEachFeature:(f,l)=>f.properties.name&&l.bindTooltip(f.properties.name)})})),true);
 add('g_ref','pob','Cabecera y centros poblados (OSM)',lazy('pob',()=>get('data/poblados_osm.geojson').then(g=>L.geoJSON(g,{pointToLayer:(f,ll)=>{idx.push({n:f.properties.name,ll});return L.circleMarker(ll,{radius:4,color:'#000',weight:1,fillColor:'#fff',fillOpacity:1})},onEachFeature:(f,l)=>l.bindTooltip(f.properties.name)}))),true);
 document.getElementById('buscar').oninput=e=>{const q=e.target.value.toLowerCase();document.getElementById('res').innerHTML=q.length<2?'':idx.filter(x=>x.n&&x.n.toLowerCase().includes(q)).slice(0,12).map((x,i)=>`<div data-i="${idx.indexOf(x)}">${x.n}</div>`).join('');
-document.querySelectorAll('#res div').forEach(d=>d.onclick=()=>map.setView(idx[d.dataset.i].ll,14))};
+document.querySelectorAll('#res div').forEach(d=>d.onclick=()=>{map.setView(idx[d.dataset.i].ll,14);if(esMovil())ver('capas',false)})};
+// Paneles plegables: abiertos en pantallas anchas, cerrados en el celular (un panel a la vez).
+const esMovil=()=>innerWidth<700;
+function ver(id,on){const el=document.getElementById(id);on=on??el.classList.contains('oculto');el.classList.toggle('oculto',!on);document.getElementById(id==='capas'?'b_capas':'b_ley').setAttribute('aria-pressed',on);if(on&&esMovil()){const o=id==='capas'?'leyenda':'capas';document.getElementById(o).classList.add('oculto');document.getElementById(o==='capas'?'b_capas':'b_ley').setAttribute('aria-pressed',false)}}
+document.getElementById('b_capas').onclick=()=>ver('capas');document.getElementById('b_ley').onclick=()=>ver('leyenda');
+if(esMovil()){ver('capas',false);ver('leyenda',false)}else{ver('capas',true);ver('leyenda',true)}
 </script>
 </body>
 </html>
