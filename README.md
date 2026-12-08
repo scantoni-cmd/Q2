@@ -11,4 +11,4 @@ StoryMap: https://storymaps.arcgis.com/stories/60e0aaafa9494f5da2c86122fe65990b
 
 Acceso público, de solo consulta: no requiere usuario, contraseña ni cuenta. No contiene claves ni datos personales.
 
-La versión anterior (exportación qgis2web de la escala urbana) se conserva en la rama `respaldo-qgis2web-2026-12-08`.
+La versión anterior (exportación qgis2web «Geovisor P10», con datos de demostración de Natural Earth) se conserva en la rama `respaldo-qgis2web-2026-12-08`.
