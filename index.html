@@ -51,7 +51,9 @@ function add(grupo,id,txt,mk,on,radio){const g=document.getElementById(grupo);co
 lb.querySelector('input').onchange=()=>{if(radio){document.querySelectorAll(`input[name=${radio}]`).forEach(i=>{const k=i.id.slice(3);if(L_[k]&&map.hasLayer(L_[k])&&!i.checked)map.removeLayer(L_[k])});}
 const c=document.getElementById('ck_'+id).checked;mk().then(l=>{c?l.addTo(map):map.removeLayer(l);upLeg()})};if(on)mk().then(l=>{l.addTo(map);upLeg()})}
 const lazy=(id,f)=>()=>L_[id]?Promise.resolve(L_[id]):f().then(l=>(L_[id]=l));
-function upLeg(){document.getElementById('leyenda').innerHTML='<b>Leyenda</b><br>'+Object.keys(leg).filter(k=>L_[k]&&map.hasLayer(L_[k])).map(k=>leg[k]).join('<hr style="border:0;border-top:1px solid #ddd">')}
+// orden de la leyenda: primero las capas temáticas, luego las de referencia
+const ORD=['clc_2018','clc_2010_2012','clc_2005_2009','clc_2000_2002','cambio','buffer','idw','tin','est','rios','limite'];
+function upLeg(){document.getElementById('leyenda').innerHTML='<b>Leyenda</b><br>'+Object.keys(leg).filter(k=>L_[k]&&map.hasLayer(L_[k])).sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b)).map(k=>leg[k]).join('<hr style="border:0;border-top:1px solid #ddd">')}
 const pop=(t,rows)=>`<b>${t}</b><table style="font-size:12px">`+rows.map(r=>`<tr><td>${r[0]}</td><td style="text-align:right;padding-left:8px">${r[1]}</td></tr>`).join('')+'</table>';
 const PER=[['2018','2018'],['2010_2012','2010–2012'],['2005_2009','2005–2009'],['2000_2002','2000–2002']];
 PER.forEach(([k,t],i)=>{const id='clc_'+k;add('g_clc',id,'Coberturas '+t,lazy(id,()=>get('data/'+id+'.geojson').then(g=>{leg[id]=`<b>Coberturas ${t} (CLC nivel 3)</b><br><span class="nl">De menor a mayor superficie</span><br>`+[...g.features].sort((a,b)=>(a.properties.codigo3==='99')-(b.properties.codigo3==='99')||a.properties.ha-b.properties.ha).map(f=>`<i style="background:${f.properties.color}"></i>${f.properties.codigo3==='99'?'Nubes (sin información)':f.properties.codigo3+' '+f.properties.nombre} · ${F(f.properties.ha)} ha`).join('<br>');
