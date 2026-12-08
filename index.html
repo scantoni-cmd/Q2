@@ -40,10 +40,10 @@ a{color:#2f6b45}.oculto{display:none}
 <script>
 const F=(v,d=0)=>Number(v).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
 const map=L.map('map',{zoomControl:true}).setView([3.585,-76.22],10);
-const bases={'Mapa claro (CARTO)':L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap, © CARTO',maxZoom:19}),
-'OpenStreetMap':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}),
+const bases={'Mapa gris claro (Esri)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Mapa base © Esri — Esri, HERE, Garmin, © colaboradores de OpenStreetMap',maxZoom:16}),
+'OpenStreetMap':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© colaboradores de OpenStreetMap',maxZoom:19}),
 'Imagen (Esri World Imagery)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri, Maxar, Earthstar Geographics',maxZoom:19})};
-bases['Mapa claro (CARTO)'].addTo(map);L.control.layers(bases,null,{position:'topright'}).addTo(map);L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
+bases['Mapa gris claro (Esri)'].addTo(map);L.control.layers(bases,null,{position:'topright'}).addTo(map);L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
 map.on('mousemove',e=>document.getElementById('coord').textContent=`Lat ${e.latlng.lat.toFixed(5)} · Lon ${e.latlng.lng.toFixed(5)} (WGS84)`);
 const get=u=>fetch(u).then(r=>r.json());const L_={},leg={},idx=[];
 function add(grupo,id,txt,mk,on,radio){const g=document.getElementById(grupo);const lb=document.createElement('label');lb.innerHTML=`<input type="${radio?'radio':'checkbox'}" name="${radio||id}" id="ck_${id}" ${on?'checked':''}> ${txt}`;g.appendChild(lb);
